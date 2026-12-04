@@ -143,6 +143,20 @@
             transform: scale(1.2);
         }
 
+        .archive-link {
+            align-self: flex-start;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2b6cb0;
+            text-decoration: none;
+            padding: 0.2rem 0.6rem;
+            background: #ebf8ff;
+            border: 1px solid #bee3f8;
+            border-radius: 20px;
+        }
+        .archive-link:hover {
+            background: #bee3f8;
+        }
         .station-name {
             font-size: 1.1rem;
             font-weight: 700;
@@ -624,6 +638,15 @@
             card.appendChild(nameEl);
             card.appendChild(badge);
             card.appendChild(meta);
+
+            // Archive link: all tiles (including idle), opens archive.html filtered to this host
+            const archiveLink = document.createElement('a');
+            archiveLink.className = 'archive-link';
+            archiveLink.href = `archive.html?handle=${encodeURIComponent(show.handle)}`;
+            archiveLink.textContent = '🗄 Archive';
+            archiveLink.setAttribute('aria-label', `View ${show.name} archive`);
+            archiveLink.addEventListener('click', (e) => e.stopPropagation());
+            card.appendChild(archiveLink);
 
             // Copy direct stream link — for both live and archived shows
             if (status && (status.state === 'live' || status.state === 'archived') && status.url) {

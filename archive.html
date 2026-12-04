@@ -315,7 +315,7 @@
 </head>
 <body>
     <header>
-        <h1>🗄️ Blast Radio Archive</h1>
+        <h1 id="page-title">🗄️ Blast Radio Archive</h1>
         <button class="refresh-btn" id="refresh-btn" aria-label="Refresh archive" title="Refresh">🔄</button>
     </header>
 
@@ -333,6 +333,10 @@
             <span style="padding: 0.35rem 0.85rem; background: #2b6cb0; color: #fff; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">Archive</span>
         </nav>
 
+        <div id="host-nav" style="display: none; margin-bottom: 1.5rem; gap: 0.4rem; flex-wrap: wrap;">
+            <a href="blast.html" style="padding: 0.35rem 0.85rem; background: #ebf8ff; color: #2b6cb0; border-radius: 20px; font-size: 0.8rem; font-weight: 500; text-decoration: none; border: 1px solid #bee3f8;">← Back to Blast Radio</a>
+            <a href="archive.html" style="padding: 0.35rem 0.85rem; background: #ebf8ff; color: #2b6cb0; border-radius: 20px; font-size: 0.8rem; font-weight: 500; text-decoration: none; border: 1px solid #bee3f8;">All archives</a>
+        </div>
         <div class="expiry-note">
             ⚠️ Listen and download links point to Blast Radio's own storage and may stop
             working once Blast expires an archive. The show metadata and history shown here is
@@ -374,6 +378,13 @@
         let audio = null;
         let currentId = null; // broadcast_id currently playing
         let shows = [];       // raw rows from the worker
+        // Optional host filter: archive.html?handle=richpasternack
+        const filterHandle = (new URLSearchParams(location.search).get('handle') || '').trim().toLowerCase();
+        if (filterHandle) {
+            document.getElementById('host-nav').style.display = 'flex';
+            document.title = `${filterHandle} · Blast Radio Archive`;
+            document.getElementById('page-title').textContent = `🗄 ${filterHandle} archive`;
+        }
 
         const progressBar = document.getElementById('progress-bar');
         const progressSlider = document.getElementById('progress-slider');
@@ -457,7 +468,17 @@
 
         function render() {
             content.innerHTML = '';
-
+            const visible = filterHandle
+                ? shows.filter(r => String(r.handle || '').toLowerCase() === filterHandle)
+                : shows;
+            if (filterHandle && !visible.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.innerHTML = `<strong>Nothing archived for ${escapeHtml(filterHandle)} yet</strong>` +
+                    'Come back soon. Shows appear here after we capture them.';
+                content.appendChild(empty);
+                return;
+            }
             if (!shows.length) {
                 const empty = document.createElement('div');
                 empty.className = 'empty-state';
@@ -468,7 +489,7 @@
                 return;
             }
 
-            const groups = groupByDj(shows);
+            const groups = groupByDj(visible);
             for (const group of groups) {
                 const section = document.createElement('div');
                 section.className = 'dj-group';
@@ -683,6 +704,12 @@
                     'The archive service is unreachable right now. Try the refresh button in a moment.' +
                     '</div>';
                 return;
+            }
+            if (filterHandle) {
+                const first = shows.find(r => String(r.handle || '').toLowerCase() === filterHandle);
+                if (first && first.show_name) {
+                    document.getElementById('page-title').textContent = `🗄 ${first.show_name} archive`;
+                }
             }
             render();
         }
